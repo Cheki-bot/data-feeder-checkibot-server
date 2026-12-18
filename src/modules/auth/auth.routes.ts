@@ -52,8 +52,10 @@ const router = Router();
  * @openapi
  * /auth/register:
  *   post:
- *     summary: Register a new user
- *     description: Create a new user account with username, email and password. Default role is 'employee'.
+ *     summary: Register a new user (admin only)
+ *     description: Admin only. Create a new user account with username, email and password. Default role is 'employee'.
+ *     security:
+ *       - bearerAuth: []
  *     tags: [Authentication]
  *     requestBody:
  *       required: true
@@ -154,8 +156,16 @@ const router = Router();
  *                   type: string
  *                   example: Server error
  */
-// Public routes - Register
-router.post('/register', registerValidation, AuthController.register);
+// Admin-only: public self-registration is disabled so that nobody outside the team
+// can create an account and publish content that the chatbot indexes as verified.
+router.post(
+  '/register',
+  authenticateToken,
+  getCurrentUser,
+  requireAdmin,
+  registerValidation,
+  AuthController.register,
+);
 /**
  * @openapi
  * /auth/login:
